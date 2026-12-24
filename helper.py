@@ -1,26 +1,19 @@
+"""Plot the decision boundaries of two trees side by side."""
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import sklearn as sk
-import matplotlib.pyplot as plt
-import seaborn as sns
 
-from sklearn.tree import DecisionTreeClassifier
-from sklearn import tree
-
-from sklearn.model_selection import cross_val_score
-
-import warnings
-warnings.filterwarnings('ignore', category=UserWarning)
 
 def plot_boundary(elect_train, dt1, dt2 ):
     y_train = elect_train['won']
     x1_min, x1_max = elect_train['minority'].min() - 1, elect_train['minority'].max() + 1
     x2_min, x2_max = elect_train['bachelor'].min() - 1, elect_train['bachelor'].max() + 1
-    x1x, x2x = np.meshgrid(np.arange(x1_min, x1_max, 0.1),
-                         np.arange(x2_min, x2_max, 0.1))
+    x1x, x2x = np.meshgrid(np.linspace(x1_min, x1_max, 400),
+                         np.linspace(x2_min, x2_max, 400))
 
-    yhat2 = dt1.predict(np.c_[x1x.ravel(), x2x.ravel()]).reshape(x1x.shape)
-    yhat10 = dt2.predict(np.c_[x1x.ravel(), x2x.ravel()]).reshape(x1x.shape)
+    grid = pd.DataFrame({"minority": x1x.ravel(), "bachelor": x2x.ravel()})
+    yhat2 = dt1.predict(grid).reshape(x1x.shape)
+    yhat10 = dt2.predict(grid).reshape(x1x.shape)
 
 
     fig, (ax1,ax2) = plt.subplots(1,2, figsize=[15,6])
@@ -42,5 +35,3 @@ def plot_boundary(elect_train, dt1, dt2 ):
     ax2.set_ylabel("bachelor")
     ax2.set_title("Decision Tree with max_depth=10")
     ax2.legend()
-    plt.show()
-
